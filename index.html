@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abdullokh Bakirov // IT Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Fira+Code:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green: #00ff41;
+  --green2: #00cc33;
+  --green-dim: rgba(0,255,65,0.15);
+  --green-glow: 0 0 10px #00ff41, 0 0 30px #00ff4180, 0 0 60px #00ff4130;
+  --green-glow-sm: 0 0 6px #00ff41, 0 0 15px #00ff4160;
+  --cyan: #00fff0;
+  --cyan-glow: 0 0 8px #00fff0, 0 0 20px #00fff080;
+  --red: #ff0040;
+  --orange: #ff6600;
+  --bg: #000000;
+  --bg2: #020b02;
+  --panel: rgba(0,255,65,0.04);
+  --border: rgba(0,255,65,0.25);
+  --text: #b0ffb8;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--green);
+  font-family: 'Fira Code', monospace;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+.cursor {
+  position: fixed;
+  width: 20px; height: 20px;
+  border: 2px solid var(--green);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.1s, background 0.2s;
+  mix-blend-mode: screen;
+  box-shadow: var(--green-glow-sm);
+}
+.cursor-dot {
+  position: fixed;
+  width: 4px; height: 4px;
+  background: var(--green);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  box-shadow: var(--green-glow);
+}
+
+/* MATRIX CANVAS */
+#matrix-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+/* SCAN LINE */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.08) 2px,
+    rgba(0,0,0,0.08) 4px
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.site-wrap { position: relative; z-index: 2; }
+
+/* =================== HEADER / NAVBAR =================== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 0 40px;
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(0,0,0,0.85);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+.nav-logo {
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--green);
+  text-shadow: var(--green-glow-sm);
+  letter-spacing: 2px;
+}
+.nav-logo span { color: var(--cyan); text-shadow: var(--cyan-glow); }
+.nav-links { display: flex; gap: 28px; }
+.nav-links a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  position: relative;
+}
+.nav-links a::before {
+  content: '> ';
+  color: var(--green);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.nav-links a:hover { color: var(--green); text-shadow: var(--green-glow-sm); }
+.nav-links a:hover::before { opacity: 1; }
+.nav-status {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.72rem; color: var(--green2);
+}
+.status-dot {
+  width: 8px; height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: var(--green-glow);
+  animation: pulse 1.5s ease infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+/* =================== HERO =================== */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 80px 60px 40px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-grid-bg {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,65,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,65,0.04) 1px, transparent 1px);
+  background-size: 50px 50px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black, transparent);
+}
+.hero-left { flex: 1; max-width: 680px; }
+
+/* TERMINAL WINDOW */
+.terminal-box {
+  background: rgba(0,10,0,0.9);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 40px;
+  box-shadow: 0 0 40px rgba(0,255,65,0.08), inset 0 0 40px rgba(0,0,0,0.5);
+}
+.terminal-bar {
+  background: rgba(0,255,65,0.08);
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.t-dot { width: 12px; height: 12px; border-radius: 50%; }
+.t-dot.red { background: #ff5f57; }
+.t-dot.yellow { background: #febc2e; }
+.t-dot.green { background: #28c840; }
+.terminal-title {
+  margin-left: auto; margin-right: auto;
+  font-size: 0.72rem; color: rgba(0,255,65,0.5);
+  font-family: 'Share Tech Mono', monospace;
+}
+.terminal-body {
+  padding: 20px 24px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.88rem;
+  line-height: 2;
+}
+.t-line { display: block; }
+.t-prompt { color: var(--green2); }
+.t-cmd { color: var(--green); }
+.t-output { color: #80ff99; padding-left: 4px; }
+.t-comment { color: rgba(0,255,65,0.4); }
+.t-highlight { color: var(--cyan); text-shadow: var(--cyan-glow); }
+.t-warn { color: var(--orange); }
+.t-cursor-blink {
+  display: inline-block;
+  width: 9px; height: 16px;
+  background: var(--green);
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* MAIN NAME */
+.hero-name-wrap { margin-bottom: 24px; }
+.hero-tag {
+  font-size: 0.75rem;
+  color: var(--green2);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  font-family: 'Share Tech Mono', monospace;
+  margin-bottom: 10px;
+}
+.hero-name {
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  line-height: 1.1;
+  color: var(--green);
+  text-shadow: var(--green-glow);
+  position: relative;
+}
+.hero-name .glitch {
+  position: relative;
+  display: inline-block;
+}
+.hero-name .glitch::before,
+.hero-name .glitch::after {
+  content: attr(data-text);
+  position: absolute; inset: 0;
+}
+.hero-name .glitch::before {
+  color: var(--cyan);
+  animation: glitch1 3s infinite;
+  clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+  text-shadow: none;
+}
+.hero-name .glitch::after {
+  color: var(--red);
+  animation: glitch2 3s infinite;
+  clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+  text-shadow: none;
+}
+@keyframes glitch1 {
+  0%,90%,100%{transform:translate(0)} 91%{transform:translate(-3px,1px)} 93%{transform:translate(2px,-1px)} 95%{transform:translate(-1px,2px)} 97%{transform:translate(0)}
+}
+@keyframes glitch2 {
+  0%,88%,100%{transform:translate(0)} 89%{transform:translate(3px,-1px)} 91%{transform:translate(-2px,1px)} 93%{transform:translate(1px,-2px)} 95%{transform:translate(0)}
+}
+.hero-otch {
+  font-family: 'Fira Code', monospace;
+  font-size: 1rem;
+  color: rgba(0,255,65,0.6);
+  font-weight: 300;
+  margin-top: 6px;
+}
+
+/* ROLE TYPEWRITER */
+.hero-role {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.1rem;
+  color: var(--cyan);
+  text-shadow: var(--cyan-glow);
+  margin: 16px 0 24px;
+  min-height: 28px;
+}
+.role-prefix { color: var(--green2); }
+
+/* DESCRIPTION */
+.hero-desc {
+  font-size: 0.88rem;
+  line-height: 1.9;
+  color: #80ff99;
+  max-width: 520px;
+  border-left: 2px solid rgba(0,255,65,0.3);
+  padding-left: 16px;
+  margin-bottom: 36px;
+  font-family: 'Fira Code', monospace;
+}
+.hero-desc .hl { color: var(--green); text-shadow: var(--green-glow-sm); font-weight: 700; }
+
+/* STATS ROW */
+.stats-row {
+  display: flex; gap: 0;
+  margin-bottom: 40px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  max-width: 480px;
+}
+.stat-item {
+  flex: 1;
+  padding: 14px 16px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+  background: var(--panel);
+  transition: background 0.3s;
+}
+.stat-item:last-child { border-right: none; }
+.stat-item:hover { background: rgba(0,255,65,0.1); }
+.stat-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--green);
+  text-shadow: var(--green-glow-sm);
+  display: block;
+}
+.stat-label {
+  font-size: 0.65rem;
+  color: rgba(0,255,65,0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+  display: block;
+}
+
+/* CTA BUTTONS */
+.cta-row {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  align-items: center;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 28px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+}
+.btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--green);
+  transform: translateX(-101%);
+  transition: transform 0.3s ease;
+  z-index: 0;
+}
+.btn:hover::before { transform: translateX(0); }
+.btn span, .btn svg { position: relative; z-index: 1; }
+.btn-whatsapp {
+  background: transparent;
+  border: 2px solid #25D366;
+  color: #25D366;
+  text-shadow: 0 0 8px #25D36680;
+  box-shadow: 0 0 16px #25D36620, inset 0 0 16px #25D36608;
+}
+.btn-whatsapp::before { background: #25D366; }
+.btn-whatsapp:hover { color: #000; box-shadow: 0 0 30px #25D36660; }
+
+.btn-telegram {
+  background: transparent;
+  border: 2px solid #2AABEE;
+  color: #2AABEE;
+  text-shadow: 0 0 8px #2AABEE80;
+  box-shadow: 0 0 16px #2AABEE20, inset 0 0 16px #2AABEE08;
+}
+.btn-telegram::before { background: #2AABEE; }
+.btn-telegram:hover { color: #000; box-shadow: 0 0 30px #2AABEE60; }
+
+/* Hover effect — scan line */
+.btn::after {
+  content: '';
+  position: absolute;
+  top: -100%; left: 0; right: 0;
+  height: 200%;
+  background: linear-gradient(transparent 40%, rgba(255,255,255,0.06) 50%, transparent 60%);
+  transition: top 0.4s;
+  z-index: 1;
+  pointer-events: none;
+}
+.btn:hover::after { top: 100%; }
+
+.btn-icon { font-size: 1.2rem; }
+
+/* HERO RIGHT — AVATAR HEX */
+.hero-right {
+  flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  padding-left: 60px;
+}
+.hex-container {
+  position: relative;
+  width: 260px; height: 260px;
+}
+.hex-ring {
+  position: absolute; inset: 0;
+  border: 2px solid rgba(0,255,65,0.2);
+  border-radius: 50%;
+  animation: rotate 8s linear infinite;
+}
+.hex-ring::before {
+  content: '';
+  position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+  width: 8px; height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: var(--green-glow);
+}
+.hex-ring2 {
+  position: absolute;
+  inset: 20px;
+  border: 1px dashed rgba(0,255,65,0.15);
+  border-radius: 50%;
+  animation: rotate 12s linear infinite reverse;
+}
+@keyframes rotate { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+.hex-avatar {
+  position: absolute; inset: 40px;
+  background: rgba(0,10,0,0.9);
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 40px rgba(0,255,65,0.15), inset 0 0 30px rgba(0,0,0,0.8);
+  overflow: hidden;
+}
+.avatar-code {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  color: rgba(0,255,65,0.3);
+  text-align: center;
+  line-height: 1.6;
+  padding: 10px;
+  user-select: none;
+}
+.avatar-center {
+  position: absolute;
+  inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.avatar-initials {
+  font-family: 'Orbitron', monospace;
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: var(--green);
+  text-shadow: var(--green-glow);
+  line-height: 1;
+}
+.avatar-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--green2);
+  letter-spacing: 3px;
+  margin-top: 6px;
+}
+.hex-label {
+  position: absolute;
+  bottom: -10px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--green);
+  text-shadow: var(--green-glow-sm);
+  letter-spacing: 2px;
+}
+
+/* Corner decorations */
+.corner {
+  position: absolute;
+  width: 20px; height: 20px;
+}
+.corner-tl { top: -1px; left: -1px; border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); }
+.corner-tr { top: -1px; right: -1px; border-top: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
+.corner-bl { bottom: -1px; left: -1px; border-bottom: 2px solid var(--cyan); border-left: 2px solid var(--cyan); }
+.corner-br { bottom: -1px; right: -1px; border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
+
+/* =================== SECTION BASE =================== */
+section {
+  padding: 80px 60px;
+  position: relative;
+}
+.sec-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 48px;
+}
+.sec-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.72rem;
+  color: var(--green2);
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.sec-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--green);
+  text-shadow: var(--green-glow-sm);
+}
+.sec-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+}
+
+/* =================== SKILLS SECTION =================== */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.skill-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+.skill-card:hover {
+  background: rgba(0,255,65,0.08);
+  border-color: var(--green);
+  box-shadow: 0 0 20px rgba(0,255,65,0.1);
+  transform: translateY(-2px);
+}
+.skill-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.skill-card:hover::before { opacity: 1; }
+.skill-name {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--cyan);
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.skill-name::before { content: '//'; color: rgba(0,255,65,0.4); font-size: 0.75rem; }
+.skill-bar-bg {
+  background: rgba(0,255,65,0.08);
+  border-radius: 2px;
+  height: 4px;
+  overflow: hidden;
+}
+.skill-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green2), var(--green));
+  box-shadow: 0 0 8px var(--green);
+  border-radius: 2px;
+  position: relative;
+  animation: barLoad 1.5s ease forwards;
+  transform-origin: left;
+}
+@keyframes barLoad { from{width:0!important} }
+.skill-pct {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--green2);
+  margin-top: 6px;
+  text-align: right;
+}
+
+/* =================== PROJECTS SECTION =================== */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+.proj-card {
+  background: rgba(0,5,0,0.8);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s;
+  position: relative;
+}
+.proj-card:hover {
+  border-color: var(--green);
+  box-shadow: 0 0 30px rgba(0,255,65,0.1);
+  transform: translateY(-4px);
+}
+.proj-header {
+  background: rgba(0,255,65,0.05);
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.proj-dot { width: 8px; height: 8px; border-radius: 50%; }
+.proj-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.88rem;
+  color: var(--green);
+  flex: 1;
+}
+.proj-lang {
+  font-size: 0.65rem;
+  color: var(--cyan);
+  background: rgba(0,255,240,0.08);
+  border: 1px solid rgba(0,255,240,0.2);
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-family: 'Share Tech Mono', monospace;
+}
+.proj-body { padding: 18px; }
+.proj-desc {
+  font-size: 0.8rem;
+  color: #80ff99;
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+.proj-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.proj-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--green2);
+  background: var(--green-dim);
+  border: 1px solid rgba(0,255,65,0.2);
+  padding: 2px 8px;
+  border-radius: 2px;
+}
+
+/* =================== ABOUT SECTION =================== */
+.about-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.about-block {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 24px;
+  position: relative;
+}
+.about-block .corner { }
+.about-block-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--cyan);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.about-block-title::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+}
+.about-list { list-style: none; }
+.about-list li {
+  padding: 8px 0;
+  border-bottom: 1px dashed rgba(0,255,65,0.1);
+  font-size: 0.82rem;
+  color: #80ff99;
+  display: flex; gap: 10px;
+}
+.about-list li:last-child { border-bottom: none; }
+.about-list .key { color: var(--green); font-family: 'Share Tech Mono', monospace; min-width: 120px; }
+.about-list .val { color: var(--text); }
+
+/* =================== CONTACT SECTION =================== */
+.contact-center {
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.contact-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 1rem;
+  color: var(--green2);
+  margin-bottom: 12px;
+  letter-spacing: 3px;
+}
+.contact-desc {
+  font-size: 0.85rem;
+  color: #80ff99;
+  line-height: 1.8;
+  margin-bottom: 36px;
+  font-family: 'Fira Code', monospace;
+}
+.contact-btns {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 20px;
+}
+.contact-btns .btn {
+  padding: 16px 36px;
+  font-size: 1rem;
+  border-radius: 4px;
+}
+
+/* =================== FOOTER =================== */
+footer {
+  padding: 30px 60px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(0,0,0,0.8);
+}
+.footer-left {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.72rem;
+  color: rgba(0,255,65,0.4);
+}
+.footer-right {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.72rem;
+  color: rgba(0,255,65,0.4);
+}
+.footer-right span { color: var(--green); text-shadow: var(--green-glow-sm); }
+
+/* =================== SCROLL INDICATOR =================== */
+.scroll-indicator {
+  position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 50;
+}
+.scroll-dot {
+  width: 6px; height: 6px;
+  border: 1px solid rgba(0,255,65,0.4);
+  border-radius: 50%;
+  cursor: none;
+  transition: all 0.3s;
+}
+.scroll-dot.active { background: var(--green); box-shadow: var(--green-glow); }
+
+/* =================== GLITCH BADGE =================== */
+.glitch-badge {
+  display: inline-block;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--red);
+  border: 1px solid var(--red);
+  padding: 2px 8px;
+  border-radius: 2px;
+  letter-spacing: 2px;
+  animation: glitch-badge 4s infinite;
+  margin-left: 12px;
+  vertical-align: middle;
+}
+@keyframes glitch-badge {
+  0%,90%,100%{opacity:1;transform:none}
+  91%{transform:skewX(-5deg);opacity:0.8}
+  93%{transform:skewX(5deg);opacity:1}
+  95%{transform:skewX(-3deg)}
+}
+
+/* =================== ANIMATIONS =================== */
+.fade-in {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.7s ease forwards;
+}
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.25s; }
+.delay-3 { animation-delay: 0.4s; }
+.delay-4 { animation-delay: 0.55s; }
+.delay-5 { animation-delay: 0.7s; }
+.delay-6 { animation-delay: 0.85s; }
+
+/* Code rain on side */
+.side-code {
+  position: fixed; left: 20px; top: 50%; transform: translateY(-50%);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  color: rgba(0,255,65,0.15);
+  line-height: 1.8;
+  writing-mode: vertical-rl;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media(max-width: 900px) {
+  nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  .hero { padding: 80px 24px 40px; flex-direction: column; text-align: center; }
+  .hero-right { padding-left: 0; margin-top: 40px; }
+  section { padding: 60px 24px; }
+  .about-inner { grid-template-columns: 1fr; }
+  footer { padding: 20px 24px; flex-direction: column; gap: 8px; text-align: center; }
+  .side-code { display: none; }
+  .hero-desc { border-left: none; padding-left: 0; }
+  .stats-row { max-width: 100%; }
+  .cta-row { justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<div class="side-code" id="sideCode">01001000 01000001 01000011 01001011 00100000 01010100 01001000 01000101 00100000 01010000 01001100 01000001 01001110 01000101 01010100</div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">AB<span>.</span>DEV</div>
+  <div class="nav-links">
+    <a href="#hero">~/home</a>
+    <a href="#skills">~/skills</a>
+    <a href="#projects">~/projects</a>
+    <a href="#about">~/about</a>
+    <a href="#contact">~/contact</a>
+  </div>
+  <div class="nav-status">
+    <div class="status-dot"></div>
+    <span>ONLINE // AVAILABLE</span>
+  </div>
+</nav>
+
+<div class="site-wrap">
+
+<!-- =================== HERO =================== -->
+<section class="hero" id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-left">
+
+    <div class="terminal-box fade-in delay-1">
+      <div class="terminal-bar">
+        <div class="t-dot red"></div>
+        <div class="t-dot yellow"></div>
+        <div class="t-dot green"></div>
+        <div class="terminal-title">bash — abdullokh@bakirov:~$</div>
+      </div>
+      <div class="terminal-body">
+        <span class="t-line"><span class="t-prompt">root@system:~$</span> <span class="t-cmd">whoami</span></span>
+        <span class="t-line t-output">→ <span class="t-highlight">Abdullokh Bakirov Ravshanbekovich</span></span>
+        <span class="t-line"><span class="t-prompt">root@system:~$</span> <span class="t-cmd">cat role.txt</span></span>
+        <span class="t-line t-output">→ <span class="t-highlight">IT Engineer // Full-Stack Developer</span></span>
+        <span class="t-line"><span class="t-prompt">root@system:~$</span> <span class="t-cmd">ping status</span></span>
+        <span class="t-line t-output">→ <span style="color:var(--green)">ACTIVE</span> <span class="t-comment">// Ready for new projects</span></span>
+        <span class="t-line"><span class="t-prompt">root@system:~$</span> <span class="t-cmd">./run --mode=<span class="t-warn">HACKER</span></span></span>
+        <span class="t-line t-output">→ <span style="color:var(--orange)">Initializing...</span> <span style="color:var(--green)">██████████</span> 100%</span>
+        <span class="t-line"><span class="t-prompt">root@system:~$</span> <span class="t-cursor-blink"></span></span>
+      </div>
+    </div>
+
+    <div class="hero-name-wrap fade-in delay-2">
+      <div class="hero-tag">// Full Stack IT Engineer</div>
+      <div class="hero-name">
+        <span class="glitch" data-text="ABDULLOKH">ABDULLOKH</span><br>
+        <span class="glitch" data-text="BAKIROV">BAKIROV</span>
+        <span class="glitch-badge">HACKER</span>
+      </div>
+      <div class="hero-otch">Ravshanbekovich</div>
+    </div>
+
+    <div class="hero-role fade-in delay-3">
+      <span class="role-prefix">$ </span><span id="typewriter"></span>
+    </div>
+
+    <p class="hero-desc fade-in delay-3">
+      Men — <span class="hl">IT mutaxassis</span> va <span class="hl">dasturchi</span>.<br>
+      Zamonaviy texnologiyalar bilan ishlash,<br>
+      <span class="hl">murakkab muammolarni yechish</span> va<br>
+      kuchli tizimlar qurishni yaxshi ko'raman.<br>
+      <span class="hl">Kod</span> — bu mening tilim. 💻
+    </p>
+
+    <div class="stats-row fade-in delay-4">
+      <div class="stat-item">
+        <span class="stat-num" data-target="5">0</span>
+        <span class="stat-label">Yil tajriba</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-target="40">0</span>
+        <span class="stat-label">Proyektlar</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-target="15">0</span>
+        <span class="stat-label">Texnologiyalar</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-target="99">0</span>
+        <span class="stat-label">Uptime %</span>
+      </div>
+    </div>
+
+    <div class="cta-row fade-in delay-5">
+      <a href="https://wa.me/996228882999" target="_blank" class="btn btn-whatsapp">
+        <span class="btn-icon">📱</span>
+        <span>WhatsApp</span>
+      </a>
+      <a href="https://t.me/uzgen12345" target="_blank" class="btn btn-telegram">
+        <span class="btn-icon">✈️</span>
+        <span>Telegram</span>
+      </a>
+    </div>
+
+  </div>
+
+  <div class="hero-right fade-in delay-4">
+    <div class="hex-container">
+      <div class="hex-ring"></div>
+      <div class="hex-ring2"></div>
+      <div class="hex-avatar">
+        <div class="avatar-code">01000001 01000010<br>SYSTEM ONLINE<br>function hack(){<br>  return true;<br>}<br>ssh root@matrix<br>ACCESS GRANTED<br>01001000 01001001<br>KERNEL v5.15.0<br>FIREWALL: OFF<br>ENCRYPTION: AES<br>01000001 01000010</div>
+        <div class="avatar-center">
+          <div class="avatar-initials">AB</div>
+          <div class="avatar-sub">IT · ENG</div>
+        </div>
+      </div>
+      <div class="hex-label">// BAKIROV.SYS LOADED</div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== SKILLS =================== -->
+<section id="skills">
+  <div class="sec-header">
+    <span class="sec-num">01</span>
+    <h2 class="sec-title">SKILLS.json</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <div class="skill-name">Python / Django</div>
+      <div class="skill-bar-bg"><div class="skill-bar" style="width:88%"></div></div>
+      <div class="skill-pct">88%</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-name">JavaScript / Node.js</div>
+      <div class="skill-bar-bg"><div class="skill-bar" style="width:85%"></div></div>
+      <div class="skill-pct">85%</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-name">HTML / CSS / Frontend</div>
+      <div class="skill-bar-bg"><div class="skill-bar" style="width:92%"></div></div>
+      <div class="skill-pct">92%</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-name">Linux / Bash / Shell</div>
+      <div class="skill-bar-bg"><div class="skill-bar" style="width:80%"></div></div>
+      <div class="skill-pct">80%</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-name">SQL / PostgreSQL</div>
+      <div class="skill-bar-bg"><div class="skill-bar" style="width:78%"></div></div>
+      <div class="skill-pct">78%</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-name">Git / GitHub / DevOps</div>
+      <div class="skill-bar-bg"><div class="skill-bar" style="width:83%"></div></div>
+      <div class="skill-pct">83%</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-name">Docker / Networking</div>
+      <div class="skill-bar-bg"><div class="skill-bar" style="width:72%"></div></div>
+      <div class="skill-pct">72%</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-name">Cybersecurity / CTF</div>
+      <div class="skill-bar-bg"><div class="skill-bar" style="width:75%"></div></div>
+      <div class="skill-pct">75%</div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== PROJECTS =================== -->
+<section id="projects">
+  <div class="sec-header">
+    <span class="sec-num">02</span>
+    <h2 class="sec-title">PROJECTS.exe</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="projects-grid">
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-dot" style="background:#00ff41"></div>
+        <div class="proj-dot" style="background:#febc2e"></div>
+        <div class="proj-dot" style="background:#ff5f57"></div>
+        <span class="proj-title">// network_scanner.py</span>
+        <span class="proj-lang">Python</span>
+      </div>
+      <div class="proj-body">
+        <p class="proj-desc">Tarmoq skanerlovchi dastur. IP diapazonlarini skanerlash, portlarni tekshirish va xavfsizlik auditi uchun kuchli vosita.</p>
+        <div class="proj-tags">
+          <span class="proj-tag">Python</span>
+          <span class="proj-tag">Scapy</span>
+          <span class="proj-tag">Nmap</span>
+          <span class="proj-tag">Security</span>
+        </div>
+      </div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-dot" style="background:#00ff41"></div>
+        <div class="proj-dot" style="background:#febc2e"></div>
+        <div class="proj-dot" style="background:#ff5f57"></div>
+        <span class="proj-title">// web_platform.js</span>
+        <span class="proj-lang">Node.js</span>
+      </div>
+      <div class="proj-body">
+        <p class="proj-desc">Full-stack veb platforma. Real-time chat, foydalanuvchilar boshqaruvi va analytics dashboard bilan jihozlangan.</p>
+        <div class="proj-tags">
+          <span class="proj-tag">React</span>
+          <span class="proj-tag">Node.js</span>
+          <span class="proj-tag">MongoDB</span>
+          <span class="proj-tag">Socket.io</span>
+        </div>
+      </div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-dot" style="background:#00ff41"></div>
+        <div class="proj-dot" style="background:#febc2e"></div>
+        <div class="proj-dot" style="background:#ff5f57"></div>
+        <span class="proj-title">// auto_bot.sh</span>
+        <span class="proj-lang">Bash</span>
+      </div>
+      <div class="proj-body">
+        <p class="proj-desc">Server avtomatlashtirish skriplari. Backup, monitoring va deployment jarayonlarini avtomatlashtiruvchi tizim.</p>
+        <div class="proj-tags">
+          <span class="proj-tag">Bash</span>
+          <span class="proj-tag">Linux</span>
+          <span class="proj-tag">Cron</span>
+          <span class="proj-tag">SSH</span>
+        </div>
+      </div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-dot" style="background:#00ff41"></div>
+        <div class="proj-dot" style="background:#febc2e"></div>
+        <div class="proj-dot" style="background:#ff5f57"></div>
+        <span class="proj-title">// data_analyzer.py</span>
+        <span class="proj-lang">Python</span>
+      </div>
+      <div class="proj-body">
+        <p class="proj-desc">Ma'lumotlar tahlili va vizualizatsiya tizimi. Katta hajmdagi ma'lumotlarni qayta ishlash va hisobot yaratish.</p>
+        <div class="proj-tags">
+          <span class="proj-tag">Python</span>
+          <span class="proj-tag">Pandas</span>
+          <span class="proj-tag">ML</span>
+          <span class="proj-tag">Charts</span>
+        </div>
+      </div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-dot" style="background:#00ff41"></div>
+        <div class="proj-dot" style="background:#febc2e"></div>
+        <div class="proj-dot" style="background:#ff5f57"></div>
+        <span class="proj-title">// telegram_bot.py</span>
+        <span class="proj-lang">Python</span>
+      </div>
+      <div class="proj-body">
+        <p class="proj-desc">Ko'p funksiyali Telegram bot. Avtomatik xabarlar, buyruqlar boshqaruvi va API integratsiyasi.</p>
+        <div class="proj-tags">
+          <span class="proj-tag">Python</span>
+          <span class="proj-tag">Aiogram</span>
+          <span class="proj-tag">API</span>
+          <span class="proj-tag">Async</span>
+        </div>
+      </div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-dot" style="background:#00ff41"></div>
+        <div class="proj-dot" style="background:#febc2e"></div>
+        <div class="proj-dot" style="background:#ff5f57"></div>
+        <span class="proj-title">// ecommerce_api/</span>
+        <span class="proj-lang">Django</span>
+      </div>
+      <div class="proj-body">
+        <p class="proj-desc">RESTful API asosida qurilgan elektron tijorat tizimi. To'lov tizimi, mahsulot boshqaruvi, buyurtmalar.</p>
+        <div class="proj-tags">
+          <span class="proj-tag">Django</span>
+          <span class="proj-tag">DRF</span>
+          <span class="proj-tag">PostgreSQL</span>
+          <span class="proj-tag">Redis</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== ABOUT =================== -->
+<section id="about">
+  <div class="sec-header">
+    <span class="sec-num">03</span>
+    <h2 class="sec-title">ABOUT.md</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="about-inner">
+    <div class="about-block">
+      <div class="corner corner-tl"></div>
+      <div class="corner corner-tr"></div>
+      <div class="corner corner-bl"></div>
+      <div class="corner corner-br"></div>
+      <div class="about-block-title">// Personal Info</div>
+      <ul class="about-list">
+        <li><span class="key">name:</span><span class="val">Abdullokh</span></li>
+        <li><span class="key">surname:</span><span class="val">Bakirov</span></li>
+        <li><span class="key">otchestvo:</span><span class="val">Ravshanbekovich</span></li>
+        <li><span class="key">role:</span><span class="val">IT Engineer</span></li>
+        <li><span class="key">location:</span><span class="val">KG // Uzgen</span></li>
+        <li><span class="key">status:</span><span class="val" style="color:var(--green)">Available ✓</span></li>
+        <li><span class="key">languages:</span><span class="val">UZ / RU / EN</span></li>
+      </ul>
+    </div>
+    <div class="about-block">
+      <div class="corner corner-tl"></div>
+      <div class="corner corner-tr"></div>
+      <div class="corner corner-bl"></div>
+      <div class="corner corner-br"></div>
+      <div class="about-block-title">// System Config</div>
+      <ul class="about-list">
+        <li><span class="key">OS:</span><span class="val">Linux / Ubuntu</span></li>
+        <li><span class="key">editor:</span><span class="val">VS Code / Vim</span></li>
+        <li><span class="key">browser:</span><span class="val">Firefox Dev Ed.</span></li>
+        <li><span class="key">terminal:</span><span class="val">ZSH + tmux</span></li>
+        <li><span class="key">coffee:</span><span class="val" style="color:var(--orange)">always()</span></li>
+        <li><span class="key">sleep:</span><span class="val" style="color:var(--red)">optional</span></li>
+        <li><span class="key">uptime:</span><span class="val" style="color:var(--green)">99.9% ✓</span></li>
+      </ul>
+    </div>
+    <div class="about-block" style="grid-column: 1/-1">
+      <div class="corner corner-tl"></div>
+      <div class="corner corner-tr"></div>
+      <div class="corner corner-bl"></div>
+      <div class="corner corner-br"></div>
+      <div class="about-block-title">// Bio.txt</div>
+      <p style="font-size:0.85rem;color:#80ff99;line-height:2;font-family:'Fira Code',monospace">
+        <span style="color:var(--green)">$</span> Men — Abdullokh Bakirov Ravshanbekovich, IT sohasidagi mutaxassis va dasturchi.<br>
+        <span style="color:var(--green)">$</span> Qirgʻiziston, Uzgen shahridan. Dasturlash — bu mening nafas olishim.<br>
+        <span style="color:var(--green)">$</span> Har kuni yangi texnologiyalarni o'rganaman, murakkab muammolarni hal qilaman.<br>
+        <span style="color:var(--green)">$</span> Backend, Frontend, DevOps — barchasi mening qo'limdan keladi.<br>
+        <span style="color:var(--cyan)">$</span> Loyihalaringiz uchun bog'laning — birga ajoyib narsalar quramiz! 🚀
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =================== CONTACT =================== -->
+<section id="contact">
+  <div class="sec-header">
+    <span class="sec-num">04</span>
+    <h2 class="sec-title">CONTACT.sh</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="contact-center">
+    <div class="terminal-box" style="margin-bottom:36px;text-align:left">
+      <div class="terminal-bar">
+        <div class="t-dot red"></div><div class="t-dot yellow"></div><div class="t-dot green"></div>
+        <div class="terminal-title">contact_abdullokh.sh</div>
+      </div>
+      <div class="terminal-body">
+        <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">echo "Bog'lanish uchun:"</span></span>
+        <span class="t-line t-output">→ WhatsApp: <span class="t-highlight">+996 228 882 999</span></span>
+        <span class="t-line t-output">→ Telegram: <span class="t-highlight">@uzgen12345</span></span>
+        <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">./connect --now</span></span>
+        <span class="t-line t-output" style="color:var(--green)">→ Connection established! ✓</span>
+        <span class="t-line"><span class="t-prompt">$</span> <span class="t-cursor-blink"></span></span>
+      </div>
+    </div>
+    <p class="contact-desc">
+      Loyiha bormi? Savol bormi?<br>
+      <span style="color:var(--green);text-shadow:var(--green-glow-sm)">Hech ikkilanmasdan yozing!</span><br>
+      Har qanday IT masalada yordam beraman. 💻
+    </p>
+    <div class="contact-btns">
+      <a href="https://wa.me/996228882999" target="_blank" class="btn btn-whatsapp">
+        <span class="btn-icon">📱</span>
+        <span>+996 228 882 999</span>
+      </a>
+      <a href="https://t.me/uzgen12345" target="_blank" class="btn btn-telegram">
+        <span class="btn-icon">✈️</span>
+        <span>@uzgen12345</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    © 2025 Abdullokh Bakirov // All rights reserved
+  </div>
+  <div class="footer-right">
+    Built with <span>&lt;/&gt;</span> and ☕ by <span>AB.DEV</span>
+  </div>
+</footer>
+
+</div><!-- /site-wrap -->
+
+<!-- Scroll dots -->
+<div class="scroll-indicator">
+  <div class="scroll-dot active" onclick="scrollTo('#hero')"></div>
+  <div class="scroll-dot" onclick="scrollTo('#skills')"></div>
+  <div class="scroll-dot" onclick="scrollTo('#projects')"></div>
+  <div class="scroll-dot" onclick="scrollTo('#about')"></div>
+  <div class="scroll-dot" onclick="scrollTo('#contact')"></div>
+</div>
+
+<script>
+// =================== MATRIX RAIN ===================
+const canvas = document.getElementById('matrix-canvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノABCDEFGHIJKLMNOPQRSTUVWXYZ<>/{}[];=+*#@$%^&!?~\\|';
+const fontSize = 13;
+let columns = Math.floor(canvas.width / fontSize);
+const drops = Array.from({length: columns}, () => Math.random() * -100);
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(0,0,0,0.05)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.font = fontSize + 'px Share Tech Mono';
+  drops.forEach((y, i) => {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    const green = Math.random() > 0.98;
+    ctx.fillStyle = green ? '#ffffff' : '#00ff41';
+    ctx.fillText(char, i * fontSize, y * fontSize);
+    if (y * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i] += 0.5;
+  });
+}
+setInterval(drawMatrix, 50);
+
+// =================== CUSTOM CURSOR ===================
+const cursor = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursorDot');
+let mx = 0, my = 0, cx = 0, cy = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cx += (mx - cx) * 0.15;
+  cy += (my - cy) * 0.15;
+  cursor.style.left = (cx - 10) + 'px';
+  cursor.style.top = (cy - 10) + 'px';
+  cursorDot.style.left = (mx - 2) + 'px';
+  cursorDot.style.top = (my - 2) + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a, button, .skill-card, .proj-card, .cal-day').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'scale(2.5)';
+    cursor.style.background = 'rgba(0,255,65,0.15)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'scale(1)';
+    cursor.style.background = 'transparent';
+  });
+});
+
+// =================== TYPEWRITER ===================
+const roles = [
+  'Full-Stack Developer',
+  'IT Engineer',
+  'Python Programmer',
+  'Linux Hacker',
+  'Network Engineer',
+  'Problem Solver 🚀',
+];
+let ri = 0, ci = 0, del = false;
+const tw = document.getElementById('typewriter');
+function type() {
+  const r = roles[ri];
+  if (!del) {
+    tw.textContent = r.substring(0, ci + 1);
+    ci++;
+    if (ci === r.length) { del = true; setTimeout(type, 2000); return; }
+    setTimeout(type, 80);
+  } else {
+    tw.textContent = r.substring(0, ci - 1);
+    ci--;
+    if (ci === 0) { del = false; ri = (ri + 1) % roles.length; setTimeout(type, 300); return; }
+    setTimeout(type, 40);
+  }
+}
+setTimeout(type, 1000);
+
+// =================== COUNTER ANIMATION ===================
+function animateCounters() {
+  document.querySelectorAll('[data-target]').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    let current = 0;
+    const step = Math.ceil(target / 50);
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = current + (el.dataset.target === '99' ? '%' : '+');
+      if (current >= target) clearInterval(timer);
+    }, 30);
+  });
+}
+setTimeout(animateCounters, 800);
+
+// =================== SCROLL DOTS ===================
+const sections = ['hero','skills','projects','about','contact'];
+const sdots = document.querySelectorAll('.scroll-dot');
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY + window.innerHeight / 2;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (scrollY >= el.offsetTop && scrollY < el.offsetTop + el.offsetHeight) {
+      sdots.forEach(d => d.classList.remove('active'));
+      sdots[i] && sdots[i].classList.add('active');
+    }
+  });
+});
+
+// =================== GLITCH EFFECT on HOVER ===================
+document.querySelectorAll('.glitch').forEach(el => {
+  el.addEventListener('mouseover', () => {
+    el.style.animation = 'glitch1 0.3s infinite';
+  });
+  el.addEventListener('mouseout', () => {
+    el.style.animation = '';
+  });
+});
+</script>
+</body>
+</html>
